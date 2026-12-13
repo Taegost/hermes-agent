@@ -32,6 +32,13 @@ The legacy web UI Hermes serves on port 9119 via `hermes dashboard`. Deprecated 
 ### Webapp
 The Desktop-parity web workspace the Hermes gateway serves when `webapp.enabled` is true (default port 9120; `webapp.host` must be set beyond 127.0.0.1 for container-external reach, and such access requires sign-in). This deployment's intended primary web surface, configured on the persistent volume — never in the wrapper image.
 
+## Repository workflow
+
+### Split landing
+A plan's deliverables landing in two places at once, per the repo's commit convention: doc-only changes go straight to main without a PR, while code changes ride a feature branch and its PR.
+
+A split landing is the correct shape, not an accident to fix. Its rule: any verification scoped to the feature branch's diff is structurally blind to the main-side doc deliverables — and to the plan document itself when it landed on main after the branch point — so verifying a split landing means explicitly including the main-side commits, never collapsing the split onto one branch.
+
 ## Agent–sandbox integration
 
 ### Env passthrough
