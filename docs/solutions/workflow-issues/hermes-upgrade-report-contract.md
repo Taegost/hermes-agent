@@ -1,7 +1,7 @@
 ---
 title: "Hermes post-upgrade report contract (HERMES UPGRADE SUMMARY block)"
 date: 2026-11-24
-last_updated: 2026-11-24
+last_updated: 2026-12-13
 category: workflow-issues
 module: docker-image
 problem_type: workflow_issue
@@ -88,6 +88,7 @@ LOG LINE: YYYY-MM-DD | <prev-tag> → <new-tag> | <desktop-ver> | <≤120-char n
 ## Notes
 
 - The `LOG LINE` is a running ledger: one line per upgrade, kept across bumps, so any later
-  regression can be correlated with the transition that plausibly caused it.
+  regression can be correlated with the transition that plausibly caused it. The ledger lives
+  in its own document, `docs/hermes-upgrade-ledger.md` — append the line there on every bump.
 - The same contract is stored in the maintainer's Claude memory (`hermes-upgrade-report-contract.md`)
   and Honcho, so agent-generated upgrade reports follow it automatically.

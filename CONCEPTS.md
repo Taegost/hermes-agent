@@ -24,6 +24,14 @@ Hermes's built-in directory of installable runtime plugins, each entry pinning a
 
 A broken pin blocks plain installs with no local cause — dependency resolution against the pinned commit can fail even when a fixed commit exists upstream. The bypass is an explicit commit override, which then stops tracking the catalog entirely: the install stays on that overridden commit until deliberately moved back to the pin. Pins are re-verified at every base-image bump, and retired bypasses are recorded in the migration learning rather than silently dropped.
 
+## Web surfaces
+
+### Dashboard
+The legacy web UI Hermes serves on port 9119 via `hermes dashboard`. Deprecated as of v1.0.0 — the command works but prints a deprecation notice, and `dashboard.sessions` defaults to `gateway`. In this deployment it was ever only a fallback when Desktop lacked a capability; adopting the Webapp retires that fallback.
+
+### Webapp
+The Desktop-parity web workspace the Hermes gateway serves when `webapp.enabled` is true (default port 9120; `webapp.host` must be set beyond 127.0.0.1 for container-external reach, and such access requires sign-in). This deployment's intended primary web surface, configured on the persistent volume — never in the wrapper image.
+
 ## Agent–sandbox integration
 
 ### Env passthrough

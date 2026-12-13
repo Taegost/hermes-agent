@@ -1,7 +1,7 @@
 ---
 title: "Migrating the hermes-agent wrapper image across a major Hermes overhaul (v2026.8.3 → v0.22.5)"
 date: 2026-10-31
-last_updated: 2026-11-24
+last_updated: 2026-12-13
 category: workflow-issues
 module: docker-image
 problem_type: workflow_issue
@@ -99,6 +99,18 @@ Second bump executed under this checklist: v0.22.5 → v0.23.4, plus nano as ima
 4. **Interrupted plugin installs leave orphans** in `/opt/data/installs` on the persistent volume with the plugin unregistered. Fix: `hermes plugins uninstall honcho` (safe no-op when unregistered), then reinstall.
 5. **New cosmetic warning on v0.23.4**: every hermes CLI invocation prints `install out of sync (pnpm: not installed or outdated) — this docker-managed install must rebuild the artifact to fix`. pnpm is absent in both v0.22.5 (no warning) and v0.23.4 (warning); CLI and s6 boot are fully functional. Do not chase it, do not add pnpm to the image to silence it.
 6. **Image grew 3.01GB → 3.23GB** (v0.23.0 shipped the Webapp bundle, tmux, and Office/PDF libraries in-image). Budget deployment-host disk accordingly.
+
+## v1.0.2 Update (2026-12-13)
+
+Third bump under this checklist: v0.23.4 → v1.0.2, crossing the 1.0 line. v1.0.0 "Olympus" curated the v0.23.1–v0.23.6 window the never-shipped v0.24.0 notes were owed for; v1.0.1 rolled up ~311 PRs undocumented until v1.1.0; v1.0.2 added desktop builds and waived a Webapp paging CI flake. Every wrapper assumption held again — re-verification cost minutes: Debian 13 (trixie)/apt; `uv-0.13.5-linux-x64` (glob symlink valid); sealed venv python 3.14.9; node v26.12.1 / npm 12.2.2 (both npm flags still required); same three `/etc/cont-init.d/` scripts; `USER root` + `entrypoint-dispatch.sh` identical; no EXPOSE; `HERMES_HOME=/opt/data`. New findings from this bump:
+
+1. **Webapp adoption is runtime-only.** `hermes webapp` ships in-image with `--host`/`--port`/`--no-open`, `password`, and `--status`; `hermes gateway migrate` exists for legacy dashboard/serve backends. All config lands in `config.yaml` on the persistent volume — nothing changes in the Dockerfile. Sign-in before exposure; port mapping is a create-time concern of the deployment's run config.
+2. **Dashboard/serve deprecated, not removed.** Both print deprecation notices; `dashboard.sessions` defaults to `gateway`. s6 still supervises a `dashboard` service on a fresh volume — expected, not chased.
+3. **Fresh-volume smoke: `hermes gateway status` says "not running".** With no profile enrolled on a throwaway volume there is no gateway to report on — not a boot failure. Judge the smoke by s6 supervision (`dashboard`, `main-hermes`, `profile-gateways` supervised; main hermes process alive) and exec responsiveness, not by gateway status.
+4. **Smoke logs are sparse on v1.0.x.** `docker logs` shows only s6 preinit lines; service output rides the TTY. Different from v0.23.4's welcome banner in logs — absence of a banner is not a failure signal.
+5. **pnpm cosmetic warning persists** (`install out of sync (pnpm: not installed or outdated)` on CLI invocations). Still do-not-chase; CLI, boot, and plugins fully functional.
+6. **Fresh volumes ship default catalog plugins enabled** (browser-browse et al.) — `hermes plugins list` is populated out of the box. New entries after a swap are expected; keep-or-disable is a deployment decision recorded in the report.
+7. **Image grew 3.23GB → 3.28GB** (+50MB). Trivial; budget deployment-host disk.
 
 ## Why This Matters
 
