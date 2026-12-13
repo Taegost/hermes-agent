@@ -1,4 +1,4 @@
-FROM nousresearch/hermes-agent:v0.23.4
+FROM nousresearch/hermes-agent:v1.0.2
 USER root
 
 # Editor: nano, defaulted image-wide via EDITOR/VISUAL.
