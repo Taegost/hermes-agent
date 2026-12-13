@@ -2,6 +2,7 @@
 title: "feat: Bump base image to hermes-agent v1.0.2 and adopt the Webapp"
 type: feat
 date: 2026-12-12
+status: completed
 ---
 
 # feat: Bump base image to hermes-agent v1.0.2 and adopt the Webapp
